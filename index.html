@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Neyther</title>
+  <link rel="icon" id="tab-icon" href="https://ssl.gstatic.com/docs/documents/images/kix-favicon7.ico"/>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --surface2: #1a1a26;
+      --accent: #7c3aed;
+      --accent2: #a855f7;
+      --neon: #c084fc;
+      --text: #e2d9f3;
+      --muted: #6b6b8a;
+      --border: #2a2a3e;
+      --sidebar-w: 64px;
+      --danger: #ef4444;
+      --green: #22c55e;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Exo 2', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── SIDEBAR ── */
+    #sidebar {
+      position: fixed;
+      left: 0; top: 0;
+      width: var(--sidebar-w);
+      height: 100vh;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 0;
+      z-index: 100;
+      gap: 6px;
+    }
+
+    .nav-logo {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700; font-size: 18px;
+      color: white;
+      margin-bottom: 12px;
+      box-shadow: 0 0 20px rgba(124,58,237,0.4);
+    }
+
+    .nav-btn {
+      width: 44px; height: 44px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+      position: relative;
+      font-size: 20px;
+    }
+
+    .nav-btn:hover, .nav-btn.active {
+      background: var(--surface2);
+      color: var(--neon);
+      box-shadow: 0 0 12px rgba(192,132,252,0.2);
+    }
+
+    .nav-btn .tooltip {
+      position: absolute;
+      left: calc(var(--sidebar-w) - 4px);
+      background: var(--surface2);
+      color: var(--text);
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s;
+      border: 1px solid var(--border);
+      z-index: 200;
+    }
+
+    .nav-btn:hover .tooltip { opacity: 1; }
+
+    .nav-spacer { flex: 1; }
+
+    /* ── MAIN ── */
+    #main {
+      margin-left: var(--sidebar-w);
+      min-height: 100vh;
+    }
+
+    /* ── PAGES ── */
+    .page { display: none; padding: 32px; animation: fadeIn 0.3s ease; }
+    .page.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── HOME / PROXY ── */
+    #page-home {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 32px;
+    }
+
+    .hero-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: clamp(48px, 8vw, 96px);
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent2), var(--neon), #e879f9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-align: center;
+      letter-spacing: 4px;
+      text-shadow: none;
+      margin-bottom: 8px;
+    }
+
+    .hero-sub {
+      color: var(--muted);
+      font-size: 14px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 48px;
+    }
+
+    .search-wrap {
+      width: 100%;
+      max-width: 640px;
+      position: relative;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      padding: 18px 60px 18px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      color: var(--text);
+      font-family: 'Exo 2', sans-serif;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-wrap input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(124,58,237,0.2), 0 0 30px rgba(124,58,237,0.1);
+    }
+
+    .search-wrap input::placeholder { color: var(--muted); }
+
+    .search-btn {
+      position: absolute;
+      right: 10px; top: 50%;
+      transform: translateY(-50%);
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .search-btn:hover { opacity: 0.9; transform: translateY(-50%) scale(1.05); }
+
+    .search-hint {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    /* ── GAMES ── */
+    #page-games .page-header {
+      margin-bottom: 28px;
+    }
+
+    .page-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--neon);
+      letter-spacing: 2px;
+    }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .game-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .game-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: 0 8px 32px rgba(124,58,237,0.25);
+    }
+
+    .game-thumb {
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: var(--surface2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 48px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .game-info { padding: 12px; }
+
+    .game-name {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .game-tags {
+      display: flex; gap: 4px; flex-wrap: wrap;
+    }
+
+    .tag {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── SETTINGS ── */
+    .settings-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .settings-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 16px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .setting-row:last-child { border-bottom: none; }
+
+    .setting-label {
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .setting-desc {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .btn {
+      padding: 8px 18px;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Exo 2', sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      font-weight: 600;
+    }
+
+    .btn:hover { opacity: 0.85; transform: scale(1.02); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: white;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    .btn-ghost {
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .input-sm {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-family: 'Exo 2', sans-serif;
+      font-size: 13px;
+      outline: none;
+      width: 200px;
+      transition: border-color 0.2s;
+    }
+
+    .input-sm:focus { border-color: var(--accent); }
+
+    .key-badge {
+      display: inline-block;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--neon);
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      min-width: 44px;
+      text-align: center;
+    }
+
+    .panic-recording {
+      background: rgba(239,68,68,0.15);
+      border-color: var(--danger) !important;
+      color: var(--danger) !important;
+      animation: pulse 0.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    /* ── GAME OVERLAY ── */
+    #game-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 500;
+      flex-direction: column;
+    }
+
+    #game-overlay.open { display: flex; }
+
+    #game-overlay-bar {
+      display: flex;
+      align-items: center;
+      padding: 8px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+      height: 48px;
+      flex-shrink: 0;
+    }
+
+    #game-overlay-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--neon);
+      flex: 1;
+    }
+
+    #game-frame {
+      flex: 1;
+      border: none;
+      width: 100%;
+    }
+
+    /* ── PROXY FRAME ── */
+    #proxy-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 500;
+      flex-direction: column;
+    }
+
+    #proxy-overlay.open { display: flex; }
+
+    #proxy-bar {
+      display: flex;
+      align-items: center;
+      padding: 8px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+      height: 48px;
+      flex-shrink: 0;
+    }
+
+    #proxy-frame {
+      flex: 1;
+      border: none;
+      width: 100%;
+    }
+
+    /* bg grid */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(124,58,237,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(124,58,237,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #main, #sidebar { position: relative; z-index: 1; }
+
+    .status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      display: inline-block;
+    }
+
+    #panic-status {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<nav id="sidebar">
+  <div class="nav-logo">N</div>
+
+  <button class="nav-btn active" onclick="showPage('home')" id="nav-home">
+    ⬡
+    <span class="tooltip">Home / Proxy</span>
+  </button>
+
+  <button class="nav-btn" onclick="showPage('games')" id="nav-games">
+    🎮
+    <span class="tooltip">Games</span>
+  </button>
+
+  <button class="nav-btn" onclick="showPage('settings')" id="nav-settings">
+    ⚙
+    <span class="tooltip">Settings</span>
+  </button>
+
+  <div class="nav-spacer"></div>
+
+  <button class="nav-btn" onclick="panicClose()" id="nav-panic" title="Panic Close">
+    ✕
+    <span class="tooltip">Panic Close</span>
+  </button>
+</nav>
+
+<!-- ── MAIN ── -->
+<div id="main">
+
+  <!-- HOME / PROXY -->
+  <div class="page active" id="page-home">
+    <div class="hero-title">NEYTHER</div>
+    <div class="hero-sub">Your Gateway to Everything</div>
+
+    <div class="search-wrap">
+      <input
+        type="text"
+        id="proxy-input"
+        placeholder="Search or enter a URL..."
+        autocomplete="off"
+        onkeydown="if(event.key==='Enter') launchProxy()"
+      />
+      <button class="search-btn" onclick="launchProxy()">→</button>
+    </div>
+    <div class="search-hint">Press Enter or click → to browse with Ultraviolet proxy</div>
+  </div>
+
+  <!-- GAMES -->
+  <div class="page" id="page-games">
+    <div class="page-header">
+      <div class="page-title">GAMES</div>
+    </div>
+    <div class="games-grid" id="games-grid">
+      <!-- loaded by JS -->
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="page" id="page-settings">
+    <div class="page-title" style="margin-bottom:24px">SETTINGS</div>
+
+    <!-- Tab Cloaking -->
+    <div class="settings-section">
+      <div class="settings-title">🎭 Tab Cloaking</div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Tab Title</div>
+          <div class="setting-desc">Change the browser tab name</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input type="text" class="input-sm" id="cloak-title" placeholder="e.g. Google Docs"/>
+          <button class="btn btn-primary" onclick="applyCloak()">Apply</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Tab Icon</div>
+          <div class="setting-desc">Change the favicon</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <select class="input-sm" id="cloak-icon">
+            <option value="https://ssl.gstatic.com/docs/documents/images/kix-favicon7.ico">Google Docs</option>
+            <option value="https://www.google.com/favicon.ico">Google</option>
+            <option value="https://ssl.gstatic.com/classroom/favicon.png">Google Classroom</option>
+            <option value="https://www.gstatic.com/images/branding/product/1x/sheets_2020q4_48dp.png">Google Sheets</option>
+            <option value="https://ssl.gstatic.com/docs/presentations/images/favicon5.ico">Google Slides</option>
+          </select>
+          <button class="btn btn-primary" onclick="applyCloak()">Apply</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- About Blank -->
+    <div class="settings-section">
+      <div class="settings-title">🔲 About:Blank Cloak</div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Open in About:Blank</div>
+          <div class="setting-desc">Opens this site inside an about:blank tab so the URL bar is hidden</div>
+        </div>
+        <button class="btn btn-primary" onclick="openAboutBlank()">Open</button>
+      </div>
+    </div>
+
+    <!-- Panic Button -->
+    <div class="settings-section">
+      <div class="settings-title">🚨 Panic Button</div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Panic Key</div>
+          <div class="setting-desc">Press a key to instantly close this tab</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span class="key-badge" id="panic-key-display">—</span>
+          <button class="btn btn-ghost" id="record-btn" onclick="recordPanicKey()">Record Key</button>
+          <button class="btn btn-danger" onclick="panicClose()">Test Close</button>
+        </div>
+      </div>
+      <div id="panic-status"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- GAME OVERLAY -->
+<div id="game-overlay">
+  <div id="game-overlay-bar">
+    <span id="game-overlay-title">Game</span>
+    <button class="btn btn-ghost" onclick="closeGame()" style="padding:5px 12px;font-size:12px">✕ Close</button>
+  </div>
+  <iframe id="game-frame" allowfullscreen></iframe>
+</div>
+
+<!-- PROXY OVERLAY -->
+<div id="proxy-overlay">
+  <div id="proxy-bar">
+    <span style="font-family:'Rajdhani',sans-serif;font-size:14px;color:var(--neon);flex:1">
+      <span class="status-dot"></span>&nbsp; Ultraviolet Proxy
+    </span>
+    <button class="btn btn-ghost" onclick="closeProxy()" style="padding:5px 12px;font-size:12px">✕ Close</button>
+  </div>
+  <iframe id="proxy-frame" allowfullscreen sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"></iframe>
+</div>
+
+<!-- ── SERVICE WORKER + UV ── -->
+<script src="/uv/uv.bundle.js"></script>
+<script src="/uv/uv.config.js"></script>
+<script>
+// ── Register UV Service Worker ──
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/uv/sw.js', { scope: '/service/' })
+    .catch(err => console.warn('SW registration failed:', err));
+}
+
+// ── Games Data ──
+const GAMES = [
+  { id: 'minecraft',    title: 'Minecraft Beta 1.7.3', file: 'games/minecraft.html',     emoji: '⛏️', tags: ['sandbox', 'classic'] },
+  { id: 'drive-mad',   title: 'Drive Mad',             file: 'games/drive-mad.html',     emoji: '🚗', tags: ['driving', 'physics'] },
+  { id: 'hollow-knight',title:'Hollow Knight',         file: 'games/hollow-knight.html', emoji: '🗡️', tags: ['action', 'adventure'] },
+  { id: 'ragdoll-hit', title: 'Ragdoll Hit',           file: 'games/ragdoll-hit.html',   emoji: '🥊', tags: ['ragdoll', 'physics'] },
+  { id: 'retro-bowl',  title: 'Retro Bowl',            file: 'games/retro-bowl.html',    emoji: '🏈', tags: ['sports', 'football'] },
+  { id: 'snow-rider',  title: 'Snow Rider 3D',         file: 'games/snow-rider.html',    emoji: '🏂', tags: ['racing', '3d'] }
+];
+
+// ── Render Games Grid ──
+function renderGames() {
+  const grid = document.getElementById('games-grid');
+  grid.innerHTML = GAMES.map(g => `
+    <div class="game-card" onclick="openGame('${g.file}', '${g.title}')">
+      <div class="game-thumb">${g.emoji}</div>
+      <div class="game-info">
+        <div class="game-name">${g.title}</div>
+        <div class="game-tags">${g.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+      </div>
+    </div>
+  `).join('');
+}
+renderGames();
+
+// ── Page Nav ──
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+}
+
+// ── Game Open / Close ──
+function openGame(file, title) {
+  document.getElementById('game-overlay-title').textContent = title;
+  document.getElementById('game-frame').src = file;
+  document.getElementById('game-overlay').classList.add('open');
+}
+
+function closeGame() {
+  document.getElementById('game-overlay').classList.remove('open');
+  document.getElementById('game-frame').src = '';
+}
+
+// ── Proxy ──
+function launchProxy() {
+  const val = document.getElementById('proxy-input').value.trim();
+  if (!val) return;
+
+  let url = val;
+  if (!url.startsWith('http://') && !url.startsWith('https://')) {
+    // If looks like a domain
+    if (url.includes('.') && !url.includes(' ')) {
+      url = 'https://' + url;
+    } else {
+      url = 'https://www.google.com/search?q=' + encodeURIComponent(url);
+    }
+  }
+
+  try {
+    const encoded = __uv$config.encodeUrl(url);
+    document.getElementById('proxy-frame').src = '/service/' + __uv$config.prefix + encoded;
+    document.getElementById('proxy-overlay').classList.add('open');
+  } catch(e) {
+    // fallback: direct load in overlay
+    document.getElementById('proxy-frame').src = url;
+    document.getElementById('proxy-overlay').classList.add('open');
+  }
+}
+
+function closeProxy() {
+  document.getElementById('proxy-overlay').classList.remove('open');
+  document.getElementById('proxy-frame').src = '';
+}
+
+// ── Settings: Tab Cloak ──
+function applyCloak() {
+  const title = document.getElementById('cloak-title').value;
+  const icon = document.getElementById('cloak-icon').value;
+  if (title) document.title = title;
+  const link = document.getElementById('tab-icon');
+  if (link) link.href = icon;
+  localStorage.setItem('neyther-cloak-title', title);
+  localStorage.setItem('neyther-cloak-icon', icon);
+}
+
+// ── Settings: About Blank ──
+function openAboutBlank() {
+  const w = window.open('about:blank', '_blank');
+  const iframe = w.document.createElement('iframe');
+  iframe.src = location.href;
+  iframe.style.cssText = 'width:100vw;height:100vh;border:none;margin:0;padding:0;display:block;position:fixed;inset:0';
+  w.document.body.style.cssText = 'margin:0;padding:0;overflow:hidden;background:#000';
+  w.document.body.appendChild(iframe);
+}
+
+// ── Settings: Panic Key ──
+let panicKey = localStorage.getItem('neyther-panic-key') || null;
+let isRecording = false;
+
+function updatePanicDisplay() {
+  document.getElementById('panic-key-display').textContent = panicKey || '—';
+  if (panicKey) {
+    document.getElementById('panic-status').innerHTML =
+      '<span class="status-dot"></span> Panic key set to <b style="color:var(--neon)">' + panicKey + '</b> — press it anywhere to close the tab.';
+  }
+}
+updatePanicDisplay();
+
+function recordPanicKey() {
+  const btn = document.getElementById('record-btn');
+  isRecording = true;
+  btn.textContent = 'Press any key...';
+  btn.classList.add('panic-recording');
+}
+
+document.addEventListener('keydown', (e) => {
+  if (isRecording) {
+    panicKey = e.key === ' ' ? 'Space' : e.key;
+    localStorage.setItem('neyther-panic-key', panicKey);
+    isRecording = false;
+    const btn = document.getElementById('record-btn');
+    btn.textContent = 'Record Key';
+    btn.classList.remove('panic-recording');
+    updatePanicDisplay();
+    e.preventDefault();
+    return;
+  }
+  if (panicKey && (e.key === panicKey || (panicKey === 'Space' && e.key === ' '))) {
+    panicClose();
+  }
+});
+
+function panicClose() {
+  window.location.replace('https://classroom.google.com');
+}
+
+// ── Restore Cloak on Load ──
+(function restoreCloak() {
+  const t = localStorage.getItem('neyther-cloak-title');
+  const i = localStorage.getItem('neyther-cloak-icon');
+  if (t) {
+    document.title = t;
+    if (document.getElementById('cloak-title')) document.getElementById('cloak-title').value = t;
+  }
+  if (i) {
+    document.getElementById('tab-icon').href = i;
+    const sel = document.getElementById('cloak-icon');
+    if (sel) sel.value = i;
+  }
+})();
+</script>
+</body>
+</html>
